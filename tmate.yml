@@ -1,0 +1,39 @@
+name: Docker Tmate Terminal
+
+on:
+workflow_dispatch:
+
+jobs:
+debug:
+runs-on: ubuntu-latest
+
+```
+steps:
+  - name: Checkout Repository
+    uses: actions/checkout@v4
+
+  - name: Build Docker Image
+    run: |
+      docker build -t debug-container .
+
+  - name: Run Container
+    run: |
+      docker run -d --name debug-container -it debug-container
+
+  - name: Install tmate
+    run: |
+      sudo apt update
+      sudo apt install -y tmate
+
+  - name: Start tmate session
+    run: |
+      tmate -S /tmp/tmate.sock new-session -d
+      tmate -S /tmp/tmate.sock wait tmate-ready
+      echo "SSH connection:"
+      tmate -S /tmp/tmate.sock display -p '#{tmate_ssh}'
+      echo "Web connection:"
+      tmate -S /tmp/tmate.sock display -p '#{tmate_web}'
+
+  - name: Keep workflow alive
+    run: sleep 36000
+```
